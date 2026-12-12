@@ -1,0 +1,38 @@
+# Local and CI stack. The credentials here are for throwaway local databases
+# only; nothing in this file is used in a real deployment.
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: logplatform
+      POSTGRES_PASSWORD: logplatform
+      POSTGRES_DB: logplatform
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U logplatform -d logplatform"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  server:
+    build: ./server
+    environment:
+      LOGPLATFORM_ENVIRONMENT: compose
+      LOGPLATFORM_DATABASE_URL: postgresql+psycopg://logplatform:logplatform@db:5432/logplatform
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  web:
+    build: ./web
+    depends_on:
+      server:
+        condition: service_healthy
+    ports:
+      - "8080:80"

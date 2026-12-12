@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  automation:
+    runs-on: ubuntu-latest
+    needs: [server, web]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the stack
+        run: docker compose up -d --build --wait
+      - uses: astral-sh/setup-uv@v6
+      - name: Install the automation framework
+        working-directory: automation
+        run: |
+          uv sync --frozen
+          uv run playwright install --with-deps chromium
+      - name: Run the suite in parallel
+        working-directory: automation
+        run: uv run pytest -n auto -m "not serial" --alluredir=allure-results
+      - name: Run the serial tests
+        working-directory: automation
+        # Exit code 5 means "no tests collected", which is fine until a serial test exists.
+        run: uv run pytest -m serial --alluredir=allure-results || [ $? -eq 5 ]
+      - name: Server logs on failure
+        if: failure()
+        run: docker compose logs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: allure-results
+          path: automation/allure-results
+          if-no-files-found: ignore
