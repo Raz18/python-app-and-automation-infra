@@ -62,6 +62,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: allure-results
-          path: automation/allure-results
+          name: test-evidence
+          path: |
+            automation/allure-results
+            automation/test-results
           if-no-files-found: ignore

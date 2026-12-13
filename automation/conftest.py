@@ -1,6 +1,8 @@
 from collections.abc import Iterator
 
+import allure
 import pytest
+from pluggy import Result
 
 from api.health_client import HealthClient
 from core.config import Settings
@@ -28,3 +30,12 @@ def health_client(http_client: HttpClient) -> HealthClient:
 @pytest.fixture(scope="session")
 def base_url(settings: Settings) -> str:
     return settings.base_url
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item: pytest.Item) -> Iterator[None]:
+    outcome: Result[pytest.TestReport] = yield
+    report = outcome.get_result()
+    page = getattr(item, "funcargs", {}).get("page")
+    if report.when == "call" and report.failed and page:
+        allure.attach(page.screenshot(full_page=True), "screenshot", allure.attachment_type.PNG)

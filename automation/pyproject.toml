@@ -22,7 +22,7 @@ dev = [
 testpaths = ["tests"]
 # Lets tests import the framework as `core`, `api` and `ui`.
 pythonpath = ["."]
-addopts = "--strict-markers"
+addopts = "--strict-markers --tracing retain-on-failure --video retain-on-failure --output test-results"
 log_level = "INFO"
 log_format = "%(asctime)s %(levelname)s %(name)s: %(message)s"
 markers = [
