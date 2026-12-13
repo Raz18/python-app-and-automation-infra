@@ -13,3 +13,8 @@ The five default triage labels, each named after its role: `needs-triage`, `need
 ### Domain docs
 
 Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Code style
+
+- Keep code short and readable. Comment only where the reason is not obvious from the code.
+- Work step by step: one small unit per step, then stop for review before the next.
