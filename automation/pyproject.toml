@@ -14,6 +14,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "datamodel-code-generator>=0.111.0",
     "mypy>=2.4.1",
     "ruff>=0.17.7",
 ]
@@ -56,3 +57,17 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 [tool.mypy]
 strict = true
 files = ["core", "api", "ui", "tests"]
+
+# Regenerate the API models from the running server: uv run datamodel-codegen
+[tool.datamodel-codegen]
+url = "http://localhost:8080/openapi/openapi.json"
+output = "api/models.py"
+output-model-type = "pydantic_v2.BaseModel"
+target-python-version = "3.14"
+disable-timestamp = true
+allow-private-network = true
+input-file-type = "openapi"
+formatters = ["ruff-format", "ruff-check"]
+
+[tool.ruff.lint.per-file-ignores]
+"api/models.py" = ["E501"]
