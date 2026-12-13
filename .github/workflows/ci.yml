@@ -49,6 +49,11 @@ jobs:
         run: |
           uv sync --frozen
           uv run playwright install --with-deps chromium
+      - name: Check the API models match the server
+        working-directory: automation
+        run: |
+          uv run datamodel-codegen
+          git diff --exit-code api/models.py
       - name: Run the suite in parallel
         working-directory: automation
         run: uv run pytest -n auto -m "not serial" --alluredir=allure-results
