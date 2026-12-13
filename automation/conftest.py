@@ -22,3 +22,9 @@ def http_client(settings: Settings) -> Iterator[HttpClient]:
 @pytest.fixture(scope="session")
 def health_client(http_client: HttpClient) -> HealthClient:
     return HealthClient(http_client)
+
+
+# pytest-playwright reads this fixture to resolve relative URLs in page.goto().
+@pytest.fixture(scope="session")
+def base_url(settings: Settings) -> str:
+    return settings.base_url
