@@ -1,0 +1,58 @@
+[project]
+name = "automation"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "allure-pytest>=2.16.2",
+    "httpx>=0.29.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pytest>=9.2.0",
+    "pytest-playwright>=0.10.0",
+    "pytest-xdist>=3.9.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Lets tests import the framework as `core`, `api` and `ui`.
+pythonpath = ["."]
+addopts = "--strict-markers --tracing retain-on-failure --video retain-on-failure --output test-results"
+log_level = "INFO"
+log_format = "%(asctime)s %(levelname)s %(name)s: %(message)s"
+markers = [
+    # Layer: applied automatically from the test's folder.
+    "api: talks to the server over HTTP only",
+    "ui: drives the browser",
+    # Suite
+    "smoke: fast checks that the system is alive; run on every push",
+    "regression: full behaviour coverage",
+    # Feature
+    "health: health check",
+    "auth: registration, login and tokens",
+    "users: user management and roles",
+    "log_events: log events",
+    "incidents: incidents and their lifecycle",
+    "log_sources: log sources",
+    "synchronization: synchronization from a log source",
+    "dashboard: home dashboard",
+    # Kind
+    "negative: expects the system to reject the request",
+    "slow: takes more than a few seconds",
+    "serial: asserts on global totals, so it must not run alongside other tests",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+strict = true
+files = ["core", "api", "ui", "tests"]
