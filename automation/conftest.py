@@ -39,3 +39,10 @@ def pytest_runtest_makereport(item: pytest.Item) -> Iterator[None]:
     page = getattr(item, "funcargs", {}).get("page")
     if report.when == "call" and report.failed and page:
         allure.attach(page.screenshot(full_page=True), "screenshot", allure.attachment_type.PNG)
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    for item in items:
+        layer = item.path.relative_to(config.rootpath).parts[1]
+        if layer in ("api", "ui"):
+            item.add_marker(layer)

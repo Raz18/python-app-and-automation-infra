@@ -1,6 +1,9 @@
+import pytest
 from playwright.sync_api import expect
 
 from ui.pages.home_page import HomePage
+
+pytestmark = [pytest.mark.smoke, pytest.mark.health]
 
 
 def test_home_shows_healthy_system(home_page: HomePage) -> None:
