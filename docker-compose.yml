@@ -18,6 +18,8 @@ services:
     environment:
       LOGPLATFORM_ENVIRONMENT: compose
       LOGPLATFORM_DATABASE_URL: postgresql+psycopg://logplatform:logplatform@db:5432/logplatform
+      LOGPLATFORM_ADMIN_PASSWORD: admin-password
+      LOGPLATFORM_COOKIE_SECURE: "false"
     depends_on:
       db:
         condition: service_healthy
