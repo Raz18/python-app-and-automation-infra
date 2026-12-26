@@ -8,8 +8,9 @@ log = get_logger("http")
 
 
 class HttpClient:
-    def __init__(self, base_url: str, timeout_seconds: float) -> None:
-        self._client = httpx.Client(base_url=base_url, timeout=timeout_seconds)
+    def __init__(self, base_url: str, timeout_seconds: float, token: str | None = None) -> None:
+        headers = {"Authorization": f"Bearer {token}"} if token else {}
+        self._client = httpx.Client(base_url=base_url, timeout=timeout_seconds, headers=headers)
 
     def request(self, method: str, path: str, **kwargs: Any) -> httpx.Response:
         response = self._client.request(method, path, **kwargs)
@@ -19,6 +20,12 @@ class HttpClient:
 
     def get(self, path: str, **kwargs: Any) -> httpx.Response:
         return self.request("GET", path, **kwargs)
+
+    def post(self, path: str, **kwargs: Any) -> httpx.Response:
+        return self.request("POST", path, **kwargs)
+
+    def put(self, path: str, **kwargs: Any) -> httpx.Response:
+        return self.request("PUT", path, **kwargs)
 
     def close(self) -> None:
         self._client.close()

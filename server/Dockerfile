@@ -10,6 +10,7 @@ ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PATH="/app/.venv/bin:$PATH"
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
+COPY migrations ./migrations
 COPY src ./src
 RUN uv sync --frozen --no-dev
 
@@ -17,4 +18,5 @@ RUN useradd --create-home appuser
 USER appuser
 
 EXPOSE 8000
-CMD ["gunicorn", "--bind", "0.0.0.0:8000", "--workers", "2", "--access-logfile", "-", "logplatform.wsgi:app"]
+# Migrate and create the first Admin, then replace the shell with the server.
+CMD ["sh", "-c", "alembic upgrade head && python -m logplatform.seed && exec gunicorn --bind 0.0.0.0:8000 --workers 2 --access-logfile - logplatform.wsgi:app"]
