@@ -21,6 +21,7 @@ docker compose up -d --build --wait
 - UI: http://localhost:8080
 - API health check: http://localhost:8080/api/v1/health
 - API docs: http://localhost:8080/openapi/
+- First Admin: `admin` / `admin-password` (local stack only, set in `docker-compose.yml`)
 
 ## Run the automation suite
 

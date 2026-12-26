@@ -2,9 +2,9 @@
 #   filename:  http://localhost:8080/openapi/openapi.json
 
 from enum import StrEnum
-from typing import Any
+from typing import Annotated, Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class DependencyStatus(StrEnum):
@@ -12,29 +12,94 @@ class DependencyStatus(StrEnum):
     down = "down"
 
 
+class ErrorResponse(BaseModel):
+    message: Annotated[str, Field(title="Message")]
+
+
+class LoginRequest(BaseModel):
+    password: Annotated[str, Field(max_length=128, min_length=1, title="Password")]
+    username: Annotated[
+        str, Field(max_length=64, min_length=3, pattern="^[A-Za-z0-9._-]+$", title="Username")
+    ]
+
+
+class NewCredentials(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid",
+    )
+    password: Annotated[str, Field(max_length=128, min_length=8, title="Password")]
+    username: Annotated[
+        str, Field(max_length=64, min_length=3, pattern="^[A-Za-z0-9._-]+$", title="Username")
+    ]
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: Annotated[
+        str | None,
+        Field(description="Leave out to use the refresh token cookie.", title="Refresh Token"),
+    ] = None
+
+
+class Role(StrEnum):
+    admin = "admin"
+    analyst = "analyst"
+    viewer = "viewer"
+
+
 class ServiceStatus(StrEnum):
     ok = "ok"
     degraded = "degraded"
 
 
+class TokenResponse(BaseModel):
+    access_token: Annotated[str, Field(title="Access Token")]
+    expires_in: Annotated[
+        int, Field(description="Seconds until the access token expires.", title="Expires In")
+    ]
+    refresh_token: Annotated[str, Field(title="Refresh Token")]
+
+
+class UserResponse(BaseModel):
+    id: Annotated[int, Field(title="Id")]
+    is_active: Annotated[bool, Field(title="Is Active")]
+    role: Role
+    username: Annotated[str, Field(title="Username")]
+
+
 class ValidationErrorModel(BaseModel):
-    ctx: dict[str, Any] | None = Field(
-        None,
-        description="An optional object which contains values required to render the error message.",
-        title="Error context",
-    )
-    input: Any = Field(..., description="The input provided for validation.", title="Input")
-    loc: list[Any] = Field(..., description="The error's location as a list.", title="Location")
-    msg: str = Field(..., description="A human readable explanation of the error.", title="Message")
-    type: str = Field(
-        ..., description="A computer-readable identifier of the error type.", title="Error Type"
-    )
-    url: str | None = Field(
-        None, description="The URL to further information about the error.", title="URL"
-    )
+    ctx: Annotated[
+        dict[str, Any] | None,
+        Field(
+            description="An optional object which contains values required to render the error message.",
+            title="Error context",
+        ),
+    ] = None
+    input: Annotated[Any, Field(description="The input provided for validation.", title="Input")]
+    loc: Annotated[
+        list[Any], Field(description="The error's location as a list.", title="Location")
+    ]
+    msg: Annotated[
+        str, Field(description="A human readable explanation of the error.", title="Message")
+    ]
+    type: Annotated[
+        str,
+        Field(description="A computer-readable identifier of the error type.", title="Error Type"),
+    ]
+    url: Annotated[
+        str | None,
+        Field(description="The URL to further information about the error.", title="URL"),
+    ] = None
+
+
+class ChangeRoleRequest(BaseModel):
+    role: Role
 
 
 class HealthResponse(BaseModel):
     database: DependencyStatus
     status: ServiceStatus
-    version: str = Field(..., title="Version")
+    version: Annotated[str, Field(title="Version")]
+
+
+class UserListResponse(BaseModel):
+    users: Annotated[list[UserResponse], Field(title="Users")]
