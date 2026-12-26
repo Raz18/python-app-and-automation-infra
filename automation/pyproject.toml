@@ -65,6 +65,7 @@ output = "api/models.py"
 output-model-type = "pydantic_v2.BaseModel"
 target-python-version = "3.14"
 disable-timestamp = true
+use-annotated = true
 allow-private-network = true
 input-file-type = "openapi"
 formatters = ["ruff-format", "ruff-check"]
